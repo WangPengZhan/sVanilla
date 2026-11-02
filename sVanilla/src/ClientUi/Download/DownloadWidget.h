@@ -63,7 +63,7 @@ private:
     void signalsAndSlots();
     void initHistoryData();
 
-    void addDownloadingItem(const std::shared_ptr<download::FileDownloader>& fileDownloader, const std::shared_ptr<UiDownloader>& uiDownloader);
+    void addDownloadingItem(const std::shared_ptr<UiDownloader>& uiDownloader);
 
     void createSelectedActionMenu();
 

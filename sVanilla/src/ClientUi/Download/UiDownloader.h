@@ -19,15 +19,14 @@ class UiDownloader : public QObject, public download::AbstractDownloader
 {
     Q_OBJECT
 public:
-    UiDownloader(std::shared_ptr<AbstractDownloader> downloader, std::shared_ptr<VideoInfoFull> videoInfoFull, QObject* parent = nullptr);
+    UiDownloader(std::shared_ptr<AbstractDownloader> downloader, std::shared_ptr<VideoInfoFull> videoInfoFull, std::string filePath, std::string uri,
+                 QObject* parent = nullptr);
     ~UiDownloader();
 
     void setRealDownloader(const std::shared_ptr<AbstractDownloader>& realDownloader);
     std::shared_ptr<AbstractDownloader> realDownloader();
 
-    void setFileName(const std::string& filename);
     const std::string& filename() const;
-    void setUri(const std::string& uri);
     const std::string& uri() const;
     std::shared_ptr<VideoInfoFull> videoInfoFull() const;
 

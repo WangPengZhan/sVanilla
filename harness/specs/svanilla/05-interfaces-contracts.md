@@ -87,7 +87,8 @@ Waiting -> Ready -> Downloading -> Pause/Paused/Resumed -> Finished
 
 - 插件集合由递归互斥保护。
 - 配置变更由原子标记追踪。
-- 已保存的插件启用状态按稳定 `pluginId` 匹配；名称和版本变动只更新展示元数据。配置写入失败时保留待保存标记。
+- 已保存的插件启用状态按稳定 `pluginId` 匹配；名称和版本变动只更新展示元数据。配置写入失败时记录 WARN 并保留待保存标记。
+- `addPlugin()` 的配置查找、合并及运行时集合更新在同一锁内进行；`saveConfig()` 创建配置目录并只在写入成功后清除待保存标记。
 
 ## AriaServer
 

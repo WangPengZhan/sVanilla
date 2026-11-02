@@ -6,6 +6,7 @@
 
 #include <QString>
 #include <QDir>
+#include <QFileInfo>
 
 bool downloadCoverImage(const CoverInfo& coverInfo)
 {
@@ -24,8 +25,15 @@ bool downloadCoverImage(const CoverInfo& coverInfo)
         return false;
     }
     network::NetWork netWork;
-    netWork.get(coverInfo.url, file);
+    const bool downloaded = netWork.get(coverInfo.url, file);
     fclose(file);
 
-    return QFile::exists(fullPath);
+    const QFileInfo coverFile(fullPath);
+    if (!downloaded || !coverFile.isFile() || coverFile.size() == 0)
+    {
+        QFile::remove(fullPath);
+        MLogW(svanilla::cDownloadModule, "cover download failed");
+        return false;
+    }
+    return true;
 }

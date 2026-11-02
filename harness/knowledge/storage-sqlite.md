@@ -17,6 +17,7 @@
 - `updateEntities<Entity>` 的 WHERE 完全来自主键列；没有 `primaryKey` / `autoIncrement` 列时接口返回 0，不执行更新。`DownloadedItem`、`DownloadingItem` 两个实体只有 UNIQUE，没有主键列；`BaseStorage::deleteEntities()` 不传条件时仍会生成 `DELETE FROM <t>`（清空整表）。
 - 当前实现对没有主键列的实体批量更新返回 0；搜索历史只更新必要列，避免把触发器维护的 `searchTimes` 写回默认值。`deleteEntities` 绑定条件参数，视图条件中的字符串采用 SQL 单引号转义。
 - `createViewIfNotExist` 的条件必须展开成 SQL 文本（SQLite 不允许视图定义保留绑定参数）；字符串字面量中的单引号必须加倍。
+- `ConditionWrapper` 只给字符串类型的 LIKE / NOT LIKE 条件追加 `%`；整数等其他 `SqliteColumnValue` 类型应保留原值，不能因变体类型不匹配抛异常。
 - 条件归并（`ConditionWrapper::mergeOptimization`）在 GE 与 GT 混用且新边界更严时保留新条件的操作符：`x > 10 AND x >= 30` 归并成 `x >= 30`。由 `SqliteTest.RangeConditionMixKeepsTighterValueAndItsOperator` 验证。
 - 模块设计文档分三级：`doc/develop/architecture/`（架构设计）、`doc/develop/detailed-design/`（详细设计）、`doc/develop/usage/`（使用）。详细设计以 `detailed-design/sqlite.md` 为样板；架构级风险见架构文档的 `R1`…。
 

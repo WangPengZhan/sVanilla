@@ -132,6 +132,15 @@ TEST(SqliteTest, LikeConditionAppendsWildcard)
     EXPECT_NE(condition.conditionString().find("'ab%'"), std::string::npos);
 }
 
+TEST(SqliteTest, LikeConditionAcceptsNonStringValueWithoutThrowing)
+{
+    sqlite::ConditionWrapper condition;
+    EXPECT_NO_THROW(condition.addCondition(columnOf("name"), sqlite::Condition::LIKE, int64_t{12}));
+    EXPECT_EQ(condition.size(), 1u);
+    EXPECT_NE(condition.conditionString().find("12"), std::string::npos);
+    EXPECT_EQ(condition.conditionString().find('%'), std::string::npos);
+}
+
 // 回归：无值条件（IS NULL / IS NOT NULL）在 conditionString() 中曾经直接 std::get
 // 抛 bad_variant_access。
 TEST(SqliteTest, NullConditionsRenderLiteralNull)

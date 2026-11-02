@@ -1,6 +1,9 @@
+#include <algorithm>
+#include <cerrno>
+#include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <filesystem>
 
 #include "PluginManager.h"
 #include "PluginLog.h"
@@ -293,33 +296,20 @@ void PluginManager::addPlugin(const std::string& pluginPath)
     }
     plugin = std::move(pluginProxy);
 
-    PluginConfig pluginConfig;
-    std::vector<PluginConfig> configs;
-
-    {
-        std::lock_guard lk(m_pluginsMutex);
-        configs = m_pluginConfig;
-    }
-
-    for (const auto& config : configs)
-    {
-        if (config.id == plugin->pluginMessage().pluginId)
-        {
-            pluginConfig = config;
-            break;
-        }
-    }
-
     const auto& pluginMessage = plugin->pluginMessage();
-    if (pluginConfig.name.empty())
+    std::lock_guard lk(m_pluginsMutex);
+    auto existing = std::find_if(m_pluginConfig.begin(), m_pluginConfig.end(), [&](const PluginConfig& config) {
+        return config.id == pluginMessage.pluginId;
+    });
+    PluginConfig pluginConfig;
+    if (existing == m_pluginConfig.end())
     {
         pluginConfig.enabled = true;
-        pluginConfig.name = pluginMessage.name;
-        pluginConfig.libName = std::filesystem::path(pluginPath).stem().string();
-        pluginConfig.libFile = std::filesystem::path(pluginPath).filename().string();
-        pluginConfig.version = pluginMessage.version;
         pluginConfig.id = pluginMessage.pluginId;
-        pluginConfig.description = pluginMessage.description;
+    }
+    else
+    {
+        pluginConfig = *existing;
     }
 
     pluginConfig.name = pluginMessage.name;
@@ -329,33 +319,21 @@ void PluginManager::addPlugin(const std::string& pluginPath)
     pluginConfig.libFile = std::filesystem::path(pluginPath).filename().string();
     pluginConfig.isValid = true;
 
+    if (existing == m_pluginConfig.end())
     {
-        std::lock_guard lk(m_pluginsMutex);
-
-        bool updated = false;
-        for (auto& config : m_pluginConfig)
-        {
-            if (config.id == pluginConfig.id)
-            {
-                m_configChanged = m_configChanged || config.name != pluginConfig.name || config.version != pluginConfig.version ||
-                                  config.libName != pluginConfig.libName || config.libFile != pluginConfig.libFile ||
-                                  config.description != pluginConfig.description;
-                config = pluginConfig;
-                updated = true;
-                break;
-            }
-        }
-
-        if (!updated)
-        {
-            m_configChanged = true;
-            m_pluginConfig.emplace_back(pluginConfig);
-        }
+        m_configChanged = true;
+        m_pluginConfig.emplace_back(pluginConfig);
+    }
+    else
+    {
+        m_configChanged = m_configChanged || existing->name != pluginConfig.name || existing->version != pluginConfig.version ||
+                          existing->libName != pluginConfig.libName || existing->libFile != pluginConfig.libFile ||
+                          existing->description != pluginConfig.description;
+        *existing = pluginConfig;
     }
 
     if (pluginConfig.enabled)
     {
-        std::lock_guard lk(m_pluginsMutex);
         m_libHandles.insert({pluginMessage.pluginId, pLoader});
         m_plugins.insert({pluginMessage.pluginId, plugin});
     }
@@ -423,9 +401,16 @@ void PluginManager::setPluginConfig(std::vector<PluginConfig> configs)
 
 void PluginManager::loadConfig()
 {
+    std::ifstream f(configFilePath());
+    if (!f)
+    {
+        m_configChanged = true;
+        saveConfig();
+        return;
+    }
+
     try
     {
-        std::ifstream f(configFilePath());
         nlohmann::json data = nlohmann::json::parse(f);
         m_pluginConfig = data;
     }
@@ -449,10 +434,32 @@ void PluginManager::saveConfig() const
         return;
     }
 
-    std::ofstream o(configFilePath());
+    const std::filesystem::path path(configFilePath());
+    std::error_code error;
+    std::filesystem::create_directories(path.parent_path(), error);
+    if (error)
+    {
+        PLUGIN_LOG_WARN("save plugin config failed while creating directory, error: {}", error.message());
+        return;
+    }
+
+    std::ofstream o(path);
+    if (!o)
+    {
+        PLUGIN_LOG_WARN("save plugin config failed while opening file, error: {}", std::strerror(errno));
+        return;
+    }
     nlohmann::json json = m_pluginConfig;
     o << json.dump(4);
-    m_configChanged = false;
+    o.flush();
+    if (o.good())
+    {
+        m_configChanged = false;
+    }
+    else
+    {
+        PLUGIN_LOG_WARN("save plugin config failed while writing file");
+    }
 }
 
 void PluginManager::initPluginPaths()
