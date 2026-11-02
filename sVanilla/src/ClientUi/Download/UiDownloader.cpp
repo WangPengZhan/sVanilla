@@ -44,9 +44,12 @@ int parseDuration(std::string_view duration)
 }
 }  // namespace
 
-UiDownloader::UiDownloader(std::shared_ptr<AbstractDownloader> downloader, std::shared_ptr<VideoInfoFull> videoInfoFull, QObject* parent)
+UiDownloader::UiDownloader(std::shared_ptr<AbstractDownloader> downloader, std::shared_ptr<VideoInfoFull> videoInfoFull, std::string filePath, std::string uri,
+                           QObject* parent)
     : QObject(parent)
     , m_realDownloader(std::move(downloader))
+    , m_filename(std::move(filePath))
+    , m_uri(std::move(uri))
     , m_videoInfoFull(std::move(videoInfoFull))
     , m_storageManager(sqlite::StorageManager::instance())
 {
@@ -69,19 +72,9 @@ std::shared_ptr<download::AbstractDownloader> UiDownloader::realDownloader()
     return m_realDownloader;
 }
 
-void UiDownloader::setFileName(const std::string& filename)
-{
-    m_filename = filename;
-}
-
 const std::string& UiDownloader::filename() const
 {
     return m_filename;
-}
-
-void UiDownloader::setUri(const std::string& uri)
-{
-    m_uri = uri;
 }
 
 const std::string& UiDownloader::uri() const

@@ -4,6 +4,7 @@
 
 #include <BaseVideoView.h>
 #include <Download/FileDownloader.h>
+#include <Download/AriaDownloader.h>
 
 #include "DownloadWidget.h"
 #include "ui_DownloadWidget.h"
@@ -79,10 +80,26 @@ void DownloadWidget::addDownloadTask(std::shared_ptr<VideoInfoFull> videoInfo)
 void DownloadWidget::addDownloadingItem(std::shared_ptr<download::FileDownloader> downloader, std::shared_ptr<VideoInfoFull> videoInfo)
 {
     MLogI(svanilla::cDownloadModule, "addDownloadTask: {}", videoInfo->getGuid());
-    auto uiDownloader = std::make_shared<UiDownloader>(downloader, videoInfo);
+    if (downloader->path().empty())
+    {
+        return;
+    }
+    std::string fullPath = downloader->path();
+    if (fullPath.back() != '/' && fullPath.back() != '\\')
+    {
+        fullPath += '/';
+    }
+    fullPath += downloader->filename();
+
+    std::string uri;
+    if (auto ariaDownloader = std::dynamic_pointer_cast<download::AriaDownloader>(downloader); ariaDownloader && !ariaDownloader->uris().empty())
+    {
+        uri = ariaDownloader->uris().front();
+    }
+    auto uiDownloader = std::make_shared<UiDownloader>(downloader, videoInfo, std::move(fullPath), std::move(uri));
     uiDownloader->setStatus(UiDownloader::Ready);
 
-    addDownloadingItem(downloader, uiDownloader);
+    addDownloadingItem(uiDownloader);
 }
 
 void DownloadWidget::addDownloadedItem(std::shared_ptr<VideoInfoFull> videoInfo)
@@ -205,24 +222,8 @@ void DownloadWidget::initHistoryData()
     sApp->threadPool().enqueue(taskHistoryDownloaded);
 }
 
-void DownloadWidget::addDownloadingItem(const std::shared_ptr<download::FileDownloader>& fileDownloader, const std::shared_ptr<UiDownloader>& uiDownloader)
+void DownloadWidget::addDownloadingItem(const std::shared_ptr<UiDownloader>& uiDownloader)
 {
-    if (fileDownloader->path().empty())
-    {
-        return;
-    }
-    std::string fullPath = fileDownloader->path();
-    if (fullPath.back() != '/' && fullPath.back() != '\\')
-    {
-        fullPath += "/";
-    }
-    fullPath += fileDownloader->filename();
-    uiDownloader->setFileName(fullPath);
-    // const auto uri = fileDownloader->uris();
-    // if (!uri.empty())
-    // {
-    //     uiDownloader->setUri(uri.front());
-    // }
     ToastTip::showTip(tr("video add to download!"), ToastTip::Success);
     ui->downloadingListWidget->addDownloadItem(uiDownloader);
     m_downloadManager->addItem(uiDownloader);

@@ -42,11 +42,23 @@ void LicenseInfoWidget::loadFile()
 {
     std::string jsonPath = QApplication::applicationDirPath().toLocal8Bit().toStdString() + "/licenses.json";
     std::ifstream f(jsonPath);
-    auto json = nlohmann::json::parse(f);
+    if (!f)
+    {
+        spdlog::warn("LicenseInfoWidget: licenses.json is unavailable");
+        return;
+    }
 
-    std::vector<LicenseInfo> licenses = json;
-    loadVersion(licenses);
-    ui->listWidget->addLicenses(licenses);
+    try
+    {
+        auto json = nlohmann::json::parse(f);
+        std::vector<LicenseInfo> licenses = json;
+        loadVersion(licenses);
+        ui->listWidget->addLicenses(licenses);
+    }
+    catch (const std::exception& e)
+    {
+        spdlog::warn("LicenseInfoWidget: cannot load licenses.json: {}", e.what());
+    }
 }
 
 void LicenseInfoWidget::loadVersion(std::vector<LicenseInfo>& licenses)

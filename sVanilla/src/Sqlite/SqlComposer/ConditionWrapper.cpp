@@ -269,7 +269,7 @@ ConditionWrapper& ConditionWrapper::addCondition(const ConditionWrapper& other)
 
 ConditionWrapper& ConditionWrapper::addCondition(const ColumnInfo& column, Condition condition, ValueType value)
 {
-    if (condition == Condition::LIKE || condition == Condition::NOT_LIKE)
+    if ((condition == Condition::LIKE || condition == Condition::NOT_LIKE) && value.index() == 1 && std::get<SqliteColumnValue>(value).index() == 3)
     {
         auto& strValue = std::get<std::string>(std::get<SqliteColumnValue>(value));
         strValue += "%";

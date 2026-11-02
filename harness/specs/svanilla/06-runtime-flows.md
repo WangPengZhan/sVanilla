@@ -50,6 +50,7 @@ HomePage/MainWindow receives URL
 - 最近一次调用超过 1 秒的插件排在普通插件之后，并按耗时从短到长排列，避免更慢的候选插件优先阻塞后续匹配。
 - URL 匹配仍采用首个返回 `true` 的插件，原始 URL 无插件支持时再解析 HTTP Location，并对跳转 URL 进行第二轮匹配。
 - CLI 显式指定插件时仍先检查原始 URL；插件不支持原始 URL 时解析 HTTP Location，并将跳转 URL 交给指定插件，不能绕过短链接解析。
+- 显式指定插件仍须通过原始 URL 或跳转 URL 的 `canParseUrl` 校验；网络请求失败或二者均不匹配时返回空。
 
 ## 下载流程
 

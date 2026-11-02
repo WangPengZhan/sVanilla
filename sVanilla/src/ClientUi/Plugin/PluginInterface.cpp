@@ -55,7 +55,10 @@ bool getUrlLocation(const std::string& url, std::string& location)
     }
     writer.setToCurl(easy);
 
-    easy.perform();
+    if (!easy.perform())
+    {
+        return false;
+    }
 
     writer.readAfter(easy);
 
@@ -145,9 +148,9 @@ std::shared_ptr<plugin::IPlugin> PluginInterface::parseUrl(const std::string& ur
 
         if (getUrlLocation(url, locationUrl))
         {
-            canParseUrl(plugin, locationUrl);
+            return canParseUrl(plugin, locationUrl) ? plugin : nullptr;
         }
-        return plugin;
+        return nullptr;
     }
 
     for (auto& plugin : orderedPluginsSnapshot())

@@ -460,7 +460,6 @@ TEST(PluginManagerTest, DestructorPersistsConfigToDisk)
     const auto originalCwd = std::filesystem::current_path();
     std::filesystem::current_path(directory.path());
     plugin::PluginManager::setPluginConfigDir(directory.path().string());
-    std::filesystem::create_directories(directory.path() / "config");  // 让 saveConfig() 能真正落盘
 
     {
         plugin::PluginManager manager;
@@ -479,6 +478,56 @@ TEST(PluginManagerTest, DestructorPersistsConfigToDisk)
     const std::string content = readAll(configFile);
     EXPECT_NE(content.find("persisted-plugin"), std::string::npos);
     EXPECT_NE(content.find("0.9"), std::string::npos);
+
+    std::filesystem::current_path(originalCwd);
+    plugin::PluginManager::setPluginConfigDir("");
+}
+
+TEST(PluginManagerTest, FailedConfigWriteCanBeRetried)
+{
+    ScopedTempDir directory("plugin_cfg_retry");
+    const auto originalCwd = std::filesystem::current_path();
+    std::filesystem::current_path(directory.path());
+    const auto blockedDir = directory.path() / "not_a_directory";
+    {
+        std::ofstream file(blockedDir);
+        ASSERT_TRUE(file.good());
+    }
+    plugin::PluginManager::setPluginConfigDir(blockedDir.string());
+
+    {
+        plugin::PluginManager manager;
+        plugin::PluginConfig config;
+        config.id = 8;
+        config.name = "retry-plugin";
+        manager.setPluginConfig({config});
+        manager.saveConfig();
+
+        plugin::PluginManager::setPluginConfigDir(directory.path().string());
+        manager.saveConfig();
+        EXPECT_NE(readAll(directory.path() / "config" / "plugin_config.json").find("retry-plugin"), std::string::npos);
+    }
+
+    std::filesystem::current_path(originalCwd);
+    plugin::PluginManager::setPluginConfigDir("");
+}
+
+TEST(PluginManagerTest, MalformedConfigFallsBackToEmptyConfig)
+{
+    ScopedTempDir directory("plugin_cfg_malformed");
+    const auto originalCwd = std::filesystem::current_path();
+    std::filesystem::current_path(directory.path());
+    plugin::PluginManager::setPluginConfigDir(directory.path().string());
+    std::filesystem::create_directories(directory.path() / "config");
+    {
+        std::ofstream file(directory.path() / "config" / "plugin_config.json");
+        file << "{";
+    }
+
+    {
+        plugin::PluginManager manager;
+        EXPECT_TRUE(manager.getPluginConfig().empty());
+    }
 
     std::filesystem::current_path(originalCwd);
     plugin::PluginManager::setPluginConfigDir("");
