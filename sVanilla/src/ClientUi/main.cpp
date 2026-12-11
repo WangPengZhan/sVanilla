@@ -1,5 +1,6 @@
 #include "Dump/Dump.h"
 #include "Logger/Logger.h"
+#include "ClientUi/Config/SingleConfig.h"
 #include "MainWindow/Restarter.h"
 #include "MainWindow/SingleAppHelper.h"
 #include "MainWindow/SApplication.h"
@@ -135,6 +136,7 @@ int main(int argc, char* argv[])
     sVanilla.initApplicationBefore();
 
     SApplication application(argc, argv);
+    Logger::setDebugLoggingEnabled(SingleConfig::instance().debugLoggingEnabled());
 
     std::shared_ptr<SingleAppHelper> singleAppHelper;
     if (commandLine.showGui)

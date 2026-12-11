@@ -57,6 +57,9 @@ public:
     void setLanguage(int language);
     int language() const;
 
+    void setDebugLoggingEnabled(bool enabled);
+    bool debugLoggingEnabled() const;
+
     void setSystemTrayConfig(const SystemTrayConfig& systemTrayConfig);
     SystemTrayConfig systemTrayConfig() const;
 

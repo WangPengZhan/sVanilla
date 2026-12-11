@@ -6,6 +6,8 @@
 #include "ui_About.h"
 #include "version.h"
 #include "MainWindow/SApplication.h"
+#include "ClientUi/Config/SingleConfig.h"
+#include "Logger/Logger.h"
 
 About::About(QWidget* parent)
     : QWidget(parent)
@@ -38,10 +40,15 @@ void About::setUi()
     ui->labelGitHashContext->setText(GIT_HASH);
     ui->labelBranchName->setText(GIT_BRANCH);
     ui->labelBuildTimeContext->setText(SVNLA_BUILD_STR);
+    ui->checkDebugLogging->setChecked(SingleConfig::instance().debugLoggingEnabled());
 }
 
 void About::signalsAndSlots()
 {
+    connect(ui->checkDebugLogging, &QCheckBox::toggled, this, [](bool enabled) {
+        SingleConfig::instance().setDebugLoggingEnabled(enabled);
+        Logger::setDebugLoggingEnabled(enabled);
+    });
     connect(ui->verticalNavigationWidget, &Vanilla::ToggleButton::currentItemChanged, ui->stackedWidget, &QStackedWidget::setCurrentIndex);
     connect(ui->btnCopyInfo, &QPushButton::clicked, this, [&]() {
         QString split = ": ";
