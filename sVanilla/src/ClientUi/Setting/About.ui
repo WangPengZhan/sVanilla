@@ -367,6 +367,12 @@ hope it accompanies your life like vanilla, bringing a subtle fragrance to your 
           <item row="5" column="0" colspan="2">
            <widget class="QWidget" name="widgetVersionTool" native="true">
             <layout class="QHBoxLayout" name="horizontalLayout_2">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
              <item>
               <widget class="QPushButton" name="btnCopyInfo">
                <property name="maximumSize">
@@ -436,6 +442,16 @@ hope it accompanies your life like vanilla, bringing a subtle fragrance to your 
            </widget>
           </item>
          </layout>
+        </widget>
+       </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QCheckBox" name="checkDebugLogging">
+         <property name="text">
+          <string>Enable DEBUG logging</string>
+         </property>
+         <property name="toolTip">
+          <string>Applies immediately and is saved for the next launch. Uncheck to restore the default log level.</string>
+         </property>
         </widget>
        </item>
        <item row="4" column="0" colspan="2">

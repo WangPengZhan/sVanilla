@@ -63,11 +63,17 @@ void Logger::setLog()
 {
     spdlog::init_thread_pool(32768, 1);
     spdlog::set_pattern("[%Y-%m-%d %H:%M:%S.%e][thread %t][%g:%#,%!][%l] %v");
-#ifdef _DEBUG
-    spdlog::set_level(spdlog::level::trace);
-#else
-    spdlog::set_level(spdlog::level::info);
-#endif
+    setDebugLoggingEnabled(false);
     spdlog::flush_on(spdlog::level::err);
     spdlog::flush_every(std::chrono::seconds(5));
+}
+
+void Logger::setDebugLoggingEnabled(bool enabled)
+{
+#ifdef _DEBUG
+    constexpr auto defaultLevel = spdlog::level::trace;
+#else
+    constexpr auto defaultLevel = spdlog::level::info;
+#endif
+    spdlog::set_level(enabled ? spdlog::level::debug : defaultLevel);
 }

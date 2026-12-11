@@ -17,6 +17,7 @@ public:
     static constexpr char defaultName[] = "log";
     static void registerLogger(const std::string& logName);
     static std::shared_ptr<spdlog::logger> get(const std::string& logName);
+    static void setDebugLoggingEnabled(bool enabled);
 
 private:
     Logger();

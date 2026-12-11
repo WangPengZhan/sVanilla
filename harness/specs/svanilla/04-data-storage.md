@@ -22,6 +22,7 @@
 - 配置读写应通过 `SingleConfig` 或 `Settings` 封装。
 - `CustomSettings` 使用共享互斥保护读写。
 - 新增配置必须给出默认值和迁移策略。
+- `config/config.ini` 的 `AppConfig/DebugLoggingEnabled` 为布尔值，缺省 `false`；旧配置无需迁移，继续使用构建默认日志等级。
 
 ## SQLite 数据库
 

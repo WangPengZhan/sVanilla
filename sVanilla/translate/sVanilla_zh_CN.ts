@@ -4,6 +4,14 @@
 <context>
     <name>About</name>
     <message>
+        <source>Enable DEBUG logging</source>
+        <translation>启用 DEBUG 日志</translation>
+    </message>
+    <message>
+        <source>Applies immediately and is saved for the next launch. Uncheck to restore the default log level.</source>
+        <translation>立即生效并在下次启动时保留。取消勾选可恢复默认日志等级。</translation>
+    </message>
+    <message>
         <location filename="../src/ClientUi/Setting/About.ui" line="68"/>
         <source>AboutNavigationWidgetPatch</source>
         <translation></translation>

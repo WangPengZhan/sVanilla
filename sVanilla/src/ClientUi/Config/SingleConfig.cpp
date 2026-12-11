@@ -178,6 +178,16 @@ SingleConfig::SingleConfig()
     iniConfig();
 }
 
+void SingleConfig::setDebugLoggingEnabled(bool enabled)
+{
+    m_appSettings->setValue("AppConfig/DebugLoggingEnabled", enabled);
+}
+
+bool SingleConfig::debugLoggingEnabled() const
+{
+    return m_appSettings->value("AppConfig/DebugLoggingEnabled", false).toBool();
+}
+
 SingleConfig::~SingleConfig()
 {
 }

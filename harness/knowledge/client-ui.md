@@ -21,6 +21,11 @@
 
 ## 经验沉淀
 
+- About 页操作按钮组的嵌套横向布局应显式设置左右边距为 0，与版本信息和 DEBUG 日志开关共用左边界，避免 Qt 默认子布局边距造成错位。手工验收：设置 → About，调整窗口宽度，确认按钮组首项与日志开关、版本信息左侧对齐。
+- About 日志开关通过 `SingleConfig` 保存，通过 `Logger::setDebugLoggingEnabled()` 调整 spdlog 全局等级（包含未来注册的 logger）。启动在 `SApplication` 创建后、服务初始化前恢复；更早启动日志仍使用构建默认等级。独立插件动态库的日志不保证受此开关控制。
+- 运行时开启 DEBUG 要同时保留编译期日志宏：根 CMake 设置 `SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE`，避免 Release 中 DEBUG 调用被编译掉。
+- 手工验收：设置 → About 勾选开关，触发解析并检查日志的 debug 记录；重启确认勾选保留，再取消并确认 Release 不再新增 debug 记录，Debug 恢复 TRACE。悬停开关可查看即时生效与持久化说明。
+
 - 登录监控这类后台对象在终态后应清空原子持有的当前登录代理，`load().reset()` 只会清空临时副本。
 - CLI 模式在调用 `execCommandLine()` 前必须等待插件加载完成，否则 URL 解析可能与异步插件加载竞态。
 
