@@ -1,5 +1,12 @@
 # Plugin Knowledge
 
+## 子模块更新与版本一致性
+
+- 更新项目自有子模块时，限定路径为 `ThirdParty/sVanillaPluginCommon` 和 `ThirdParty/sVanillaPlugins`，使用 `git submodule update --init --remote --checkout -- <路径>` 获取其跟踪分支版本。
+- 更新后用 `git submodule status --recursive` 检查嵌套公共库和模板与父仓库锁定提交一致；嵌套依赖应按父仓库记录同步，不单独追踪远端，避免形成未提交的依赖组合。
+- 2026-12-29 更新：公共库为 `a60f6ac`，插件集合为 `92e1ff7`，模板为 `39a0c7b`；插件集合和模板均锁定公共库 `a60f6ac`。
+- 此次公共库更新新增静态方法 `CNetWork::parseSetCookies`；`parseHeader` 解析最终响应头并排除 trailer，重复字段以 `; ` 合并，`Set-Cookie` 使用规范拼写。插件集合已配套更新 Cookie 和会话处理。未修改插件生命周期导出接口及持久化结构，无数据迁移；发布时应配套重新构建主程序、公共库与插件。
+
 ## 模块范围
 
 - `sVanilla/src/Plugin`
